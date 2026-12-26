@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th" data-mode="live"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เช็ครถติด แพรกษา–อุตรดิตถ์</title>
+<meta name="claude:search" content="หน้าเช็ครถติดเส้นทางแพรกษา สมุทรปราการ ไปอุตรดิตถ์ เทียบ 3 เส้นทาง ดูทีละช่วง และเปิดสภาพจราจรสดใน Google Maps ได้ด้วยการแตะครั้งเดียว ออกแบบแบบป้ายทางหลวงสำหรับมือถือ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1512);--ink:light-dark(#14201a,#eef4f0);--mute:light-dark(#4d5c54,#a9b8b0);--line:light-dark(#d5ddd8,#2c3933);--sign:#00603c;--tint:light-dark(#f0f4f1,#17211c);--link:light-dark(#00603c,#7fd9ae);--ok:#2f9e5b;--slow:#e0a100;--jam:#e2592b;--bad:#b3132b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",sans-serif;overflow-x:clip}
+main,.in{max-width:760px;margin:auto;padding-inline:16px}
+section{padding-block:24px;border-bottom:1px solid var(--line)}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px}h3{font-size:18px;line-height:1.35;margin:0}p{margin:0 0 10px}
+a{color:var(--link)}.s{font-size:14px;color:var(--mute)}[hidden]{display:none!important}
+button,.btn{font-family:inherit;font-weight:600;font-size:16px;line-height:1.3;min-height:48px;padding:12px 16px;border-radius:8px;border:2px solid var(--sign);background:var(--sign);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ghost{background:transparent;color:var(--link);border-color:var(--line)}
+:focus-visible{outline:3px solid #f2b900;outline-offset:2px}button:disabled{opacity:.55}
+[data-mode=links] .live{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sign);color:#fff;padding-block:14px 22px}
+.sign{border:3px solid #fff;border-radius:14px;padding:18px;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;align-items:center}
+.sign svg{grid-row:1/3;width:44px;height:100%}.sign h1{font-size:clamp(34px,10vw,48px);line-height:1.15;margin:0}.sign p{margin:0;font-size:18px}
+.now{margin:14px 0 0}
+.big{font-size:32px;font-weight:700;line-height:1.2;display:block}
+header .btn{margin-top:14px;width:100%;background:#f2b900;border-color:#f2b900;color:#14201a}
+</style>
+<header><div class="in"><div class="sign"><svg viewBox="0 0 44 100" aria-hidden="true"><path d="M22 96V12M5 30 22 8l17 22" fill="none" stroke="#fff" stroke-width="8"/></svg><h1>อุตรดิตถ์</h1><p>จาก แพรกษา สมุทรปราการ</p></div>
+<div class="now live" id="now" aria-live="polite"></div>
+<a class="btn" id="gfast" target="_blank" rel="noopener">ดูรถติดตอนนี้ใน Google Maps</a></div></header>
+<main>
+<style>
+#keyform{display:grid;gap:10px}#keyform input{font-family:inherit;font-size:16px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+#map{height:min(58vh,440px);border-radius:10px;background:var(--tint);z-index:0;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.err{background:var(--bad);color:#fff;border-radius:8px;padding:10px 14px}
+#jams{list-style:none;margin:0;padding:0}#jams li{display:grid;grid-template-columns:12px 1fr auto;gap:12px;padding:11px 0;border-top:1px solid var(--line)}#jams i{border-radius:3px}#jams b{white-space:nowrap}
+</style>
+<section class="live" id="setup" hidden><h2>ใส่ API key เพื่อเปิดข้อมูลสด</h2>
+<p>สมัคร key ฟรีที่ <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a> แล้ววางที่นี่ครั้งเดียว ระบบเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+<form id="keyform"><label for="apikey">TomTom API key</label><input id="apikey" type="password" autocomplete="off" required><button>เริ่มดูข้อมูลสด</button></form></section>
+<section class="live" id="board" hidden><h2>แผนที่จราจรสด</h2><p class="err" id="err" role="alert" hidden></p><div id="map"></div>
+<div class="row"><button id="refresh">รีเฟรช</button><button class="ghost" id="forget">เปลี่ยน key</button></div>
+<h2 style="margin-top:24px">จุดที่รถติดบนเส้นทางที่เลือก</h2><ul id="jams"></ul></section>
+
+<style>
+.gps{display:flex;gap:12px;align-items:center;min-height:48px;margin-bottom:6px}.gps input{width:24px;height:24px;accent-color:var(--sign);flex:none}
+.rt{padding:18px 0;border-top:1px solid var(--line)}.rt.on h3::after{content:"กำลังแสดงบนแผนที่";font-size:13px;font-weight:600;color:var(--link);display:block}
+.roads{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.roads span{border:2px solid currentColor;border-radius:5px;padding:0 8px;font-weight:700;font-size:15px}
+.t{font-size:26px;font-weight:700;line-height:1.3}.strip{position:relative;height:16px;border-radius:4px;background:var(--ok);overflow:hidden;margin:8px 0 2px}.strip i{position:absolute;inset-block:0;min-width:3px}
+.ends{display:flex;justify-content:space-between}
+</style>
+<section><h2>เทียบ 3 เส้นทาง</h2>
+<label class="gps" for="gps"><input type="checkbox" id="gps"><span>เริ่มจากตำแหน่งปัจจุบัน แทนแพรกษา</span></label>
+<div id="routes"></div></section>
+
+<style>
+#legs a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:56px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}#legs a span:last-child{color:var(--link)}#legs small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+</style>
+<section><h2>เช็คทีละช่วง</h2><p class="s">ตามเส้นทางผ่านตากฟ้า แตะแล้วเปิดใน Google Maps</p><div id="legs"></div></section>
+
+<section><h2>ปีใหม่ 2570 ต้องรู้</h2>
+<p><b>30 ธ.ค. คาดว่าขาออกหนาแน่นที่สุด</b> ส่วนขากลับคือ 3 ม.ค.</p>
+<p><b>เลี่ยง ทล.117 ช่วงนครสวรรค์–พิษณุโลก</b> มีงานขยายถนน บางช่วงต้องวิ่งสวนกัน กระทรวงคมนาคมแนะนำ ทล.11 ผ่านตากฟ้า</p>
+<p><b>วิ่งฟรี 30 ธ.ค.–4 ม.ค.</b> ได้แก่ M7, M9, M81, บูรพาวิถี และกาญจนาภิเษก (บางพลี–สุขสวัสดิ์)</p>
+<p>ตำรวจทางหลวง <a href="tel:1193">1193</a> · กรมทางหลวง <a href="tel:1586">1586</a> ตลอด 24 ชม.</p>
+<p class="s">ที่มา: <a href="https://thethaiger.com/th/news/1646888/" target="_blank" rel="noopener">The Thaiger</a> ข้อมูล ณ 26 ธ.ค. 2569</p></section>
+<p class="s" style="padding-block:18px">ขับรถอยู่ให้คนนั่งข้างช่วยดู หรือจอดก่อนเช็คนะคะ</p>
+</main>
+<script>{
+// ===== ตั้งค่า =====
+const TOMTOM_KEY = '';            // ใส่ตรงนี้ก็ได้ ถ้าไม่อยากกรอกในหน้าเว็บ (ควรล็อกโดเมนของ key ไว้ด้วย)
+const REFRESH_MS = 5 * 60 * 1000; // ดึงใหม่ทุก 5 นาที เฉพาะตอนเปิดหน้าจออยู่
+const START = {name:'แพรกษา สมุทรปราการ', p:[13.5659,100.6714]};
+const END = {name:'ศาลากลางจังหวัดอุตรดิตถ์', p:[17.6297,100.0960]};
+// via = จุดบังคับผ่านแบบวงกลม [lat,lon,รัศมีเมตร], g = จุดแวะสำหรับลิงก์ Google Maps
+const ROUTES = [
+ {id:'r11',name:'ผ่านตากฟ้า วังทอง',roads:['M9','32','11'],note:'เส้นที่คมนาคมแนะนำช่วงปีใหม่ เลี่ยงงานก่อสร้างบน ทล.117',via:[[15.008,100.327,6000],[15.3488,100.4959,8000]],g:['อินทร์บุรี สิงห์บุรี','ตากฟ้า นครสวรรค์']},
+ {id:'r117',name:'ผ่านนครสวรรค์ สามง่าม',roads:['M9','32','117','11'],note:'ทางหลักเดิม แต่ช่วงนครสวรรค์–พิษณุโลกมีงานขยายถนน',via:[[15.70,100.12,12000],[16.5091,100.2046,8000]],g:['นครสวรรค์','สามง่าม พิจิตร']},
+ {id:'r340',name:'ผ่านสุพรรณบุรี ชัยนาท',roads:['M9 ตะวันตก','340','1','117','11'],note:'เลี่ยงสายเอเชียช่วงอยุธยา–สิงห์บุรี แต่ยังเจอ ทล.117',via:[[14.8537,100.0980,8000],[15.70,100.12,12000]],g:['เดิมบางนางบวช สุพรรณบุรี','นครสวรรค์']}];
+const LEGS = [['แพรกษา สมุทรปราการ','บางปะอิน อยุธยา','ออกจากเมืองทางวงแหวนตะวันออก'],['บางปะอิน อยุธยา','อินทร์บุรี สิงห์บุรี','สายเอเชีย ทล.32'],['อินทร์บุรี สิงห์บุรี','ตากฟ้า นครสวรรค์','ทล.11 ช่วงต้น'],['ตากฟ้า นครสวรรค์','วังทอง พิษณุโลก','ทล.11'],['วังทอง พิษณุโลก','อุตรดิตถ์','ช่วงสุดท้าย']];
+const TOWNS = [['บางพลี',13.606,100.706],['พระประแดง',13.66,100.53],['ลำลูกกา',13.93,100.75],['บางใหญ่',13.84,100.41],['บางบัวทอง',13.91,100.42],['บางปะอิน',14.23,100.58],['อยุธยา',14.35,100.57],['บางปะหัน',14.46,100.545],['อ่างทอง',14.59,100.455],['สุพรรณบุรี',14.47,100.12],['เดิมบางนางบวช',14.854,100.098],['สิงห์บุรี',14.89,100.40],['อินทร์บุรี',15.008,100.327],['ชัยนาท',15.185,100.125],['ตากฟ้า',15.349,100.496],['นครสวรรค์',15.70,100.12],['ไพศาลี',15.60,100.65],['ทับคล้อ',16.16,100.56],['สามง่าม',16.509,100.205],['วังทอง',16.827,100.43],['พิษณุโลก',16.82,100.265],['พรหมพิราม',17.03,100.20],['พิชัย',17.29,100.09],['อุตรดิตถ์',17.62,100.10]];
+
+const $ = i => document.getElementById(i);
+const live = document.documentElement.dataset.mode === 'live';
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const el = (t,c,x) => {const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const gmaps = (from,to,via=[]) => {const q=new URLSearchParams({api:1,destination:to,travelmode:'driving'});if(from)q.set('origin',from);if(via.length)q.set('waypoints',via.join('|'));return 'https://www.google.com/maps/dir/?'+q};
+const dur = s => {const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} ชม. ${m%60} นาที`:`${m} นาที`};
+const clock = d => new Date(d).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'});
+const COLOR = {0:'var(--slow)',1:'var(--slow)',2:'var(--jam)',3:'var(--bad)',4:'var(--bad)'};
+const HEX = {0:'#e0a100',1:'#e0a100',2:'#e2592b',3:'#b3132b',4:'#b3132b'};
+const KIND = {JAM:'รถติด',ROAD_WORK:'งานก่อสร้าง',ROAD_CLOSURE:'ปิดถนน',OTHER:'เหตุบนถนน'};
+
+let key = TOMTOM_KEY || store.get('tt-key') || '', data = {}, sel = 'r11', picked = false, last = 0, busy = false, map, layer, flow;
+$('gps').checked = store.get('gps')==='1';
+
+function drawRoutes(){
+  const from = $('gps').checked ? null : START.name;
+  $('gfast').href = gmaps(from, END.name);
+  $('routes').replaceChildren(...ROUTES.map(r=>{
+    const c=el('div','rt'+(live&&data[r.id]&&sel===r.id?' on':'')), d=data[r.id];
+    c.append(el('h3','',r.name));
+    const rd=el('div','roads');r.roads.forEach(x=>rd.append(el('span','',x)));c.append(rd);
+    if(d){
+      c.append(el('div','t',dur(d.time)),el('div','s',`${Math.round(d.km)} กม. · ถึงราว ${clock(d.arrive)} · รถติดทำให้ช้าลง ${dur(d.delay)}`));
+      const st=el('div','strip');st.setAttribute('role','img');st.setAttribute('aria-label',`มีจุดช้า ${d.jams.length} จุด`);
+      d.jams.forEach(j=>{const i=el('i');i.style.cssText=`left:${j.a/d.km*100}%;width:${(j.b-j.a)/d.km*100}%;background:${COLOR[j.mag]||COLOR[0]}`;st.append(i)});
+      const e=el('div','ends s');e.append(el('span','','ต้นทาง'),el('span','','อุตรดิตถ์'));c.append(st,e);
+    } else if(live&&key&&last) c.append(el('p','s','ยังดึงข้อมูลเส้นนี้ไม่ได้'));
+    c.append(el('p','s',r.note));
+    const b=el('div','row'), a=el('a','btn'+(live?' ghost':''),'เปิดใน Google Maps');a.href=gmaps(from,END.name,r.g);a.target='_blank';a.rel='noopener';
+    if(d){const m=el('button','','ดูบนแผนที่');m.onclick=()=>{picked=true;sel=r.id;paint();$('board').scrollIntoView()};b.append(m)}
+    b.append(a);c.append(b);return c}));
+}
+$('legs').replaceChildren(...LEGS.map(([a,b,n])=>{const e=el('a');e.href=gmaps(a,b);e.target='_blank';e.rel='noopener';const s=el('span','',`${a.split(' ')[0]} → ${b.split(' ')[0]}`);s.append(el('small','',n));e.append(s,el('span','','เช็ค'));return e}));
+
+const dist = (a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371};
+const near = p => TOWNS.reduce((m,t)=>{const d=dist(p,[t[1],t[2]]);return d<m.d?{d,n:t[0]}:m},{d:1e9,n:''}).n;
+
+async function getRoute(r,start){
+  const pts=[start.join(','),...r.via.map(v=>`circle(${v.join(',')})`),END.p.join(',')].join(':');
+  const q=new URLSearchParams({key,traffic:true,travelMode:'car',routeType:'fastest',sectionType:'traffic',avoid:'unpavedRoads',computeTravelTimeFor:'all'});
+  const res=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${pts}/json?${q}`,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+  if(!res.ok){const e=new Error('http');e.status=res.status;throw e}
+  const rt=(await res.json()).routes[0], s=rt.summary, line=rt.legs.flatMap(l=>l.points.map(p=>[p.latitude,p.longitude]));
+  const cum=[0];for(let i=1;i<line.length;i++)cum[i]=cum[i-1]+dist(line[i-1],line[i]);
+  const k=s.lengthInMeters/1000/(cum.at(-1)||1);
+  const jams=(rt.sections||[]).filter(x=>x.sectionType==='TRAFFIC').map(x=>({i:x.startPointIndex,j:x.endPointIndex,a:cum[x.startPointIndex]*k,b:cum[x.endPointIndex]*k,mag:x.magnitudeOfDelay??0,delay:x.delayInSeconds||0,speed:x.effectiveSpeedInKmh,kind:x.simpleCategory,near:near(line[x.startPointIndex])}));
+  return {line,jams,km:s.lengthInMeters/1000,time:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,arrive:s.arrivalTime};
+}
+const here = () => new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>no(new Error('gps')),{timeout:10000,maximumAge:60000}):no(new Error('gps')));
+
+function fail(m){$('err').hidden=!m;$('err').textContent=m||''}
+async function load(){
+  if(!key||busy)return;busy=true;$('refresh').disabled=true;$('refresh').textContent='กำลังดึงข้อมูล…';
+  let msg='';
+  try{
+    let start=START.p;
+    if($('gps').checked)try{start=await here()}catch{$('gps').checked=false;store.set('gps',null);msg='อ่านตำแหน่งไม่ได้ จึงใช้แพรกษาเป็นต้นทาง ต้องเปิดเว็บผ่าน https และอนุญาตตำแหน่งก่อน'}
+    const next={};let bad=null;
+    for(const r of ROUTES){try{next[r.id]=await getRoute(r,start)}catch(e){bad=e;if([401,403,429].includes(e.status))break}}
+    if(bad)msg=[401,403].includes(bad.status)?'key ใช้ไม่ได้ ตรวจ key และโดเมนที่อนุญาต':bad.status===429?'ใช้โควตาครบหรือเรียกถี่เกินไป รอสักครู่แล้วลองใหม่':'ดึงข้อมูลได้ไม่ครบ ตรวจอินเทอร์เน็ตแล้วลองใหม่';
+    if(Object.keys(next).length){data=next;last=Date.now();if(!picked||!data[sel])sel=best()}
+    else if(last)msg+=` ตัวเลขที่เห็นเป็นของเวลา ${clock(last)}`;
+  }finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='รีเฟรช';fail(msg);await initMap();paint()}
+}
+const best = () => Object.keys(data).sort((a,b)=>data[a].time-data[b].time)[0];
+
+function paint(){
+  drawRoutes();
+  const n=$('now');n.replaceChildren();
+  if(last){const b=best(),d=data[b];n.append(el('span','','เร็วสุดตอนนี้: '+ROUTES.find(r=>r.id===b).name),el('span','big',dur(d.time)),el('span','',`รถติดทำให้ช้าลง ${dur(d.delay)} · อัปเดต ${clock(last)}`))}
+  else n.textContent=!key?'ใส่ API key ด้านล่างเพื่อดูเวลาเดินทางสด':busy?'กำลังดึงข้อมูลสด…':'ยังไม่มีข้อมูลสด';
+  const d=data[sel],J=$('jams');J.replaceChildren();if(!d)return;
+  const js=d.jams.filter(j=>j.delay>=60||j.kind==='ROAD_CLOSURE');
+  if(!js.length)J.append(el('p','','ไม่พบจุดที่ช้าเกิน 1 นาที'));
+  js.forEach(j=>{const l=el('li'),i=el('i');i.style.background=COLOR[j.mag]||COLOR[0];const m=el('div','',`${KIND[j.kind]||'รถช้า'} ใกล้${j.near}`);
+    m.append(el('div','s',`กม.ที่ ${Math.round(j.a)} จากต้นทาง ยาว ${(j.b-j.a).toFixed(1)} กม.${j.speed!=null?` วิ่งได้ราว ${j.speed} กม./ชม.`:''}`));l.append(i,m,el('b','',j.delay?'+'+dur(j.delay):'ปิด'));J.append(l)});
+  if(map){layer.clearLayers();const L=window.L,ln=L.polyline(d.line,{color:'#0b63ce',weight:6,opacity:.85}).addTo(layer);
+    d.jams.forEach(j=>L.polyline(d.line.slice(j.i,j.j+1),{color:HEX[j.mag]||HEX[0],weight:8}).addTo(layer));
+    [d.line[0],d.line.at(-1)].forEach(p=>L.circleMarker(p,{radius:8,color:'#fff',weight:3,fillColor:'#00603c',fillOpacity:1}).addTo(layer));
+    if(map._for!==sel){map.fitBounds(ln.getBounds(),{padding:[20,20]});map._for=sel}
+    if(map._at!==last){flow.redraw();map._at=last}}
+}
+let leaf;
+async function initMap(){
+  if(map||!key)return;
+  const add=(t,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(t),o);e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+  const cdn='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+  try{await(leaf??=Promise.all([add('link',{rel:'stylesheet',href:cdn+'leaflet.min.css'}),add('script',{src:cdn+'leaflet.min.js'})]))}catch{leaf=null;$('map').textContent='โหลดแผนที่ไม่ได้';return}
+  $('map').textContent='';
+  const k=encodeURIComponent(key),o={maxZoom:19,attribution:'© TomTom'};
+  map=L.map('map').setView([15.6,100.4],7);
+  L.tileLayer(`https://{s}.api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=${k}`,{...o,subdomains:'abcd'}).addTo(map);
+  flow=L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${k}`,{...o,opacity:.75}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+}
+function boot(){if(live){$('setup').hidden=!!key;$('board').hidden=!key}paint();if(live&&key)load()}
+$('gps').onchange=()=>{store.set('gps',$('gps').checked?'1':null);drawRoutes();if(live)load()};
+$('refresh').onclick=load;
+$('forget').onclick=()=>{if(map){map.remove();map=null}key='';store.set('tt-key',null);data={};last=0;boot()};
+$('keyform').onsubmit=e=>{e.preventDefault();key=$('apikey').value.trim();if(!key)return;store.set('tt-key',key);$('apikey').value='';boot()};
+if(live){setInterval(()=>{if(!document.hidden)load()},REFRESH_MS);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>REFRESH_MS)load()})}
+boot();
+}</script></body></html>
